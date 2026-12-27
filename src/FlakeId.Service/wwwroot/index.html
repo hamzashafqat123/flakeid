@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlakeID - unique 64-bit IDs without asking anyone</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Flake<em>ID</em></h1>
+    <p>64-bit IDs that sort by time and never repeat. Each server makes them alone, using a node number it holds on a lease.</p>
+  </header>
+
+  <main>
+    <section class="maker" aria-labelledby="maker-title">
+      <div class="row spread">
+        <h2 id="maker-title">Inside one ID</h2>
+        <div class="row">
+          <button class="primary" id="make">Make an ID</button>
+          <button id="batch">Make 1,000</button>
+        </div>
+      </div>
+      <output class="id" id="id">&nbsp;</output>
+      <div class="bits" id="bits" aria-hidden="true"></div>
+      <dl class="parts">
+        <div class="time"><dt>Time, 41 bits</dt><dd id="time">-</dd></div>
+        <div class="node"><dt>Node, 10 bits</dt><dd id="node">-</dd></div>
+        <div class="sequence"><dt>Sequence, 12 bits</dt><dd id="sequence">-</dd></div>
+        <div><dt>Base 62, sorts the same way</dt><dd id="text">-</dd></div>
+        <div><dt>As a JavaScript number</dt><dd id="number">-</dd></div>
+      </dl>
+      <p class="note" id="note" role="status"></p>
+    </section>
+
+    <section id="lab" hidden aria-labelledby="lab-title">
+      <div class="row spread">
+        <div>
+          <h2 id="lab-title">Try to make it repeat one</h2>
+          <p class="lead">Four processes share three node numbers. Freeze one for six seconds and the one that waits takes its number. Wake it, and it finds out it has lost it.</p>
+        </div>
+        <dl class="totals">
+          <div><dt>IDs checked</dt><dd id="issued">0</dd></div>
+          <div><dt>Repeated</dt><dd id="duplicates">0</dd></div>
+        </dl>
+      </div>
+      <div class="processes" id="processes"></div>
+      <h3>Who held which number</h3>
+      <table>
+        <thead><tr><th>Number</th><th>Fence</th><th>Process</th><th>First ID</th><th>Last ID</th><th>IDs</th></tr></thead>
+        <tbody id="tenures"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>Built by <a href="https://hamza-shafqat.pages.dev">Hamza Shafqat</a>. <a href="/swagger">API docs</a></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

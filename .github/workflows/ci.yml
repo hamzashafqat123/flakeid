@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore FlakeId.sln
+
+      - name: Lint (dotnet format)
+        run: dotnet format FlakeId.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build FlakeId.sln --no-restore -c Release
+
+      - name: Test
+        run: dotnet test FlakeId.sln --no-build -c Release
+        env:
+          FLAKEID_TEST_POSTGRES: Host=127.0.0.1;Username=postgres;Password=postgres
+          FLAKEID_SIMULATIONS: 5000
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 15
+    env:
+      SERVERS: http://127.0.0.1:8207 http://127.0.0.1:8217 http://127.0.0.1:8227
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start PostgreSQL and three nodes
+        run: docker compose up --build --detach --wait --wait-timeout 180
+
+      - name: Three nodes issue batches at the same time, and no ID repeats
+        run: bash scripts/check-unique.sh ids.txt $SERVERS
+
+      - name: Kill one node, start it again, and compare with the IDs from before
+        run: |
+          docker compose kill node2
+          docker compose up --detach --wait --wait-timeout 60
+          bash scripts/check-unique.sh ids.txt $SERVERS
+
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail 40

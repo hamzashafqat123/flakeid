@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <!-- The app reads its files from the output folder, so it runs the same from any directory. -->
+    <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <ProjectReference Include="..\FlakeId.Leasing\FlakeId.Leasing.csproj" />
+  </ItemGroup>
+
+</Project>

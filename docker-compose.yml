@@ -1,0 +1,43 @@
+# Three nodes that share PostgreSQL for their leases. Open http://localhost:8207, 8217 or 8227.
+# Try: docker compose kill node2
+x-node: &node
+  build: .
+  image: flakeid
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment:
+    Flake__PostgresConnection: Host=postgres;Username=postgres;Password=${POSTGRES_PASSWORD:-local-demo-only};Database=flakeid
+    Flake__LeaseSeconds: ${FLAKE_LEASE_SECONDS:-30}
+  restart: on-failure
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: flakeid
+      # Local demo only. The port is not published outside this compose network.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+    volumes:
+      - leases:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup the server answers only on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d flakeid"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  node1:
+    <<: *node
+    ports: ["127.0.0.1:8207:8080"]
+
+  node2:
+    <<: *node
+    ports: ["127.0.0.1:8217:8080"]
+
+  node3:
+    <<: *node
+    ports: ["127.0.0.1:8227:8080"]
+
+volumes:
+  leases:

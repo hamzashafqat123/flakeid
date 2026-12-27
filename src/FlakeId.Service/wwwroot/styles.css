@@ -1,0 +1,60 @@
+:root {
+  --cream: #f1eee8; --paper: #f8f6f2; --ink: #0b0b0b; --muted: #5d5a55; --line: #dcd7ce;
+  --teal: #0e4f4a; --teal-light: #7fa8a3; --coral: #ff6f5e; --coral-dark: #b23222;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 15px/1.5 "Inter Tight", system-ui, sans-serif; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 36px 24px 48px; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 18px; }
+h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; margin: 0; }
+h1 { font-size: 60px; line-height: 1; }
+h1 em { color: var(--teal); font-style: normal; }
+h2 { font-size: 30px; line-height: 1.1; }
+h3 { font-size: 15px; font-weight: 600; margin: 24px 0 6px; }
+header p, .lead { color: var(--muted); max-width: 640px; margin: 8px 0 0; }
+section { margin-top: 30px; }
+dl, dd { margin: 0; }
+dt { font-size: 13px; color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; align-items: start; gap: 16px; }
+.id { display: block; margin: 14px 0 10px; font-size: clamp(26px, 5vw, 46px); line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bits { display: grid; grid-template-columns: repeat(64, 1fr); gap: 2px; height: 34px; }
+.bits i { background: var(--line); }
+.bits .time { background: var(--teal-light); }
+.bits .time.on { background: var(--teal); }
+.bits .node { background: #ffd3cd; }
+.bits .node.on { background: var(--coral); }
+.bits .sequence { background: #c9c4ba; }
+.bits .sequence.on { background: var(--ink); }
+.parts { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 14px; }
+.parts dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.parts .time, .parts .node, .parts .sequence { border-left: 4px solid var(--teal); padding-left: 10px; }
+.parts .node { border-color: var(--coral); }
+.parts .sequence { border-color: var(--ink); }
+.note { color: var(--muted); margin: 12px 0 0; min-height: 23px; }
+.totals { display: flex; gap: 32px; }
+.totals dd { font-size: 32px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bad { color: var(--coral-dark); }
+.processes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+.process { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 6px; padding: 16px; min-width: 0; }
+.process.waiting { border-top-color: var(--line); }
+.process.frozen, .process.refusing { border-top-color: var(--coral); }
+.process header { border: 0; padding: 0; display: flex; justify-content: space-between; align-items: baseline; }
+.process h3 { margin: 0; }
+.process .state { font-weight: 600; color: var(--teal); }
+.process.waiting .state { color: var(--muted); }
+.process.frozen .state, .process.refusing .state { color: var(--coral-dark); }
+.process dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.process dd { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.process .why { min-height: 66px; margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+button, select { font: inherit; font-weight: 600; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.process select { flex: 1; min-width: 0; font-weight: 400; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: var(--muted); }
+th, td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
+footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
+footer a { color: var(--ink); }
+@media (max-width: 960px) { .processes { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 46px; } }
+@media (max-width: 560px) { .processes { grid-template-columns: 1fr; } .process .why { min-height: 0; } .bits { gap: 1px; } table { font-size: 12px; } }
