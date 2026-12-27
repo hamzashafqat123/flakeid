@@ -60,9 +60,15 @@ jobs:
 
       - name: Kill one node, start it again, and compare with the IDs from before
         run: |
+          # Node number and fence of the two servers that are not touched. A new lease would change them.
+          others() { for port in 8207 8227; do curl -fsS "http://127.0.0.1:$port/status" | jq -c '[.node, .fence]'; done; }
+          before=$(others)
           docker compose kill node2
-          docker compose up --detach --wait --wait-timeout 60
+          test "$(others)" = "$before"
+          # Without --no-recreate, Compose also replaces the healthy servers.
+          docker compose up --detach --no-recreate --wait --wait-timeout 60
           bash scripts/check-unique.sh ids.txt $SERVERS
+          test "$(others)" = "$before"
 
       - name: Logs
         if: always()
